@@ -58,6 +58,25 @@ if is_libical4
   add_project_arguments('-D', 'IS_LIBICAL4', language: 'vala')
 endif
 
+if host_machine.system() == 'darwin' and is_libical4
+  # Homebrew's libical ships introspection data without the Vala binding.
+  fs = import('fs')
+  libical_prefix = libical_dep.get_variable(pkgconfig: 'prefix', default_value: '')
+  if libical_prefix != ''
+    libical_gir = libical_prefix / 'share/gir-1.0/ICalGLib-4.0.gir'
+    libical_vapi = libical_prefix / 'share/vala/vapi/libical-glib.vapi'
+    if fs.is_file(libical_gir) and not fs.is_file(libical_vapi)
+      configure_file(
+        input: libical_gir,
+        output: 'libical-glib.vapi',
+        command: [find_program('vapigen'), '--pkg=gio-2.0', '--library=libical-glib',
+                  '--directory=@OUTDIR@', '@INPUT@'],
+      )
+      add_project_arguments('--vapidir=' + meson.project_build_root(), language: 'vala')
+    endif
+  endif
+endif
+
 # Datetime.vala reads the locale's short date format via Posix.nl_langinfo, so
 # the posix vapi must be linked for every build variant (it is otherwise only
 # pulled in transitively by the evolution-only CalendarEvents.vala).
