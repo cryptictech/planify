@@ -116,6 +116,27 @@ sudo ninja install
 io.github.alainm23.planify
 ```
 
+**macOS (Homebrew)**
+
+Install the Xcode Command Line Tools and the Homebrew dependencies.
+
+```bash
+brew install meson ninja pkgconf vala gettext gtk4 libadwaita libgee libsoup \
+  json-glib libical libsecret gtksourceview5 icu4c sqlite desktop-file-utils
+```
+
+From the repository root, build the native macOS binaries with the GNOME
+Online Accounts, Evolution calendar, and desktop portal integrations disabled.
+
+```bash
+git submodule update --init subprojects/chrono
+export PKG_CONFIG_PATH="$(brew --prefix icu4c)/lib/pkgconfig:$(brew --prefix sqlite)/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+CC=clang meson setup build-macos-native -Dgoa=false -Devolution=false -Dportal=false
+meson compile -C build-macos-native
+```
+
+The main executable is `build-macos-native/src/io.github.alainm23.planify`.
+
 ### 🏗️ Development Setup
 
 **Using GNOME Builder:**
